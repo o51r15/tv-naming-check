@@ -48,4 +48,4 @@ These settings define the operational parameters on the host machine.
 This script is a maintenance tool used to maintain library integrity:
 * **Trigger:** Weekly or Monthly (e.g., Saturday at 01:00 AM).
 * **Usage:** Review the generated `.log` file to identify files requiring manual renaming or thrid party renaming tools.
-* **Command:** `powershell.exe -ExecutionPolicy Bypass -File "C:\script\naming_audit.ps1"`
+* **Command:** `powershell.exe -ExecutionPolicy Bypass -File "C:\script\TVname.ps1"`
