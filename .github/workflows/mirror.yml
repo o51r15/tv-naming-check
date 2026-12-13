@@ -6,15 +6,24 @@ on:
   create:
   workflow_dispatch:
 
+concurrency:
+  group: mirror
+  cancel-in-progress: false
+
 jobs:
   mirror:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
 
-      - name: Push mirror to Gitea
+      # Push branches from the remote-tracking refs rather than with --mirror: a
+      # tag-triggered checkout has no local branches, and --mirror would then try
+      # to delete them on Gitea.
+      - name: Push branches and tags to Gitea
         run: |
+          git symbolic-ref -d refs/remotes/origin/HEAD 2>/dev/null || true
+          git fetch --prune origin '+refs/heads/*:refs/remotes/origin/*' '+refs/tags/*:refs/tags/*'
           git remote add gitea https://o51r15:${{ secrets.GITEA_TOKEN }}@git.sickbot.org/o51r15/${{ github.event.repository.name }}.git
-          git push --mirror gitea
+          git push --force --prune gitea 'refs/remotes/origin/*:refs/heads/*' 'refs/tags/*:refs/tags/*'
